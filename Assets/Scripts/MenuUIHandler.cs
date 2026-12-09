@@ -8,6 +8,15 @@ using UnityEditor;
 public class MenuUIHandler : MonoBehaviour
 {
     public TMP_InputField NameInput;
+    public TextMeshProUGUI BestScoreText; // optional: shows the saved record on the menu
+
+    private void Start()
+    {
+        if (BestScoreText != null && DataManager.Instance != null)
+        {
+            BestScoreText.text = $"Best Score : {DataManager.Instance.BestPlayerName} : {DataManager.Instance.BestScore}";
+        }
+    }
 
     // Start button
     public void StartNew()

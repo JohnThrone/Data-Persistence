@@ -44,11 +44,7 @@ public class MainManager : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        // Show the player's name from the menu
-        if (DataManager.Instance != null)
-        {
-            BestScoreText.text = $"Best Score : {DataManager.Instance.PlayerName} : 0";
-        }
+        UpdateBestScoreText();
 
         const float step = 0.6f;
         int perLine = Mathf.FloorToInt(4.0f / step);
@@ -94,11 +90,41 @@ public class MainManager : MonoBehaviour
     {
         m_Points += point;
         ScoreText.text = $"Score : {m_Points}";
+
+        CheckBestScore();
+    }
+
+    // If the current score beats the best, the current player takes the record
+    void CheckBestScore()
+    {
+        if (DataManager.Instance == null)
+            return;
+
+        if (m_Points > DataManager.Instance.BestScore)
+        {
+            DataManager.Instance.BestScore = m_Points;
+            DataManager.Instance.BestPlayerName = DataManager.Instance.PlayerName;
+            UpdateBestScoreText();
+        }
+    }
+
+    void UpdateBestScoreText()
+    {
+        if (DataManager.Instance == null)
+            return;
+
+        BestScoreText.text = $"Best Score : {DataManager.Instance.BestPlayerName} : {DataManager.Instance.BestScore}";
     }
 
     public void GameOver()
     {
         m_GameOver = true;
         GameOverText.SetActive(true);
+
+        // Write the best score to disk so it survives closing the game
+        if (DataManager.Instance != null)
+        {
+            DataManager.Instance.SaveBestScore();
+        }
     }
 }
